@@ -1,4 +1,4 @@
-import { getMonthKey, getMonthName } from "./dates";
+import { getPreviousMonthKey, getMonthName } from "./dates";
 
 export const sumByKind = (log, kind) => {
   return log
@@ -18,7 +18,7 @@ export const countByCategory = (log, category, kind) => {
 
 export const getMonthTransactions = (log, monthKey, count) => {
   return Array.from({ length: count }, (_, i) => {
-    return filterByMonth(log, getMonthKey(monthKey, i));
+    return filterByMonth(log, getPreviousMonthKey(monthKey, i));
   }).flat();
 };
 
@@ -38,7 +38,7 @@ const getMonthTotal = (log, monthKey, kind) => {
 
 export const getMonthlyTransactionsData = (log, selectedMonthKey, count) => {
   return Array.from({ length: count }, (_, index) => {
-    const monthKey = getMonthKey(selectedMonthKey, count - 1 - index);
+    const monthKey = getPreviousMonthKey(selectedMonthKey, count - 1 - index);
     const monthName = getMonthName(monthKey);
 
     return {
@@ -53,11 +53,15 @@ export const getMonthlyChanges = (log, monthKey) => {
   const currentExpenses = getMonthTotal(log, monthKey, "مصروف");
   const previousExpenses = getMonthTotal(
     log,
-    getMonthKey(monthKey, 1),
+    getPreviousMonthKey(monthKey, 1),
     "مصروف",
   );
   const currentIncome = getMonthTotal(log, monthKey, "دخل");
-  const previousIncome = getMonthTotal(log, getMonthKey(monthKey, 1), "دخل");
+  const previousIncome = getMonthTotal(
+    log,
+    getPreviousMonthKey(monthKey, 1),
+    "دخل",
+  );
 
   const expensesMom = percentChange(currentExpenses, previousExpenses);
   const incomeMom = percentChange(currentIncome, previousIncome);
@@ -90,10 +94,11 @@ export const getCatTotal = (log) => {
 };
 
 export const getPieData = (log, expCats) => {
+  const totals = getCategoryTotals(log)
   return expCats.map((cat) => ({
     name: cat.title,
     color: cat.color,
-    value: getCategoryTotals(log)[cat.title] || 0,
+    value: totals[cat.title] || 0,
   }));
 };
 

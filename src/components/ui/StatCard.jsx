@@ -1,5 +1,5 @@
 import { ArrowUp, ArrowDown } from "lucide-react";
-import { getMonthKey, getMonthName } from "../../utils/dates";
+import { getPreviousMonthKey, getMonthName } from "../../utils/dates";
 import { useStore } from "../../store/useStore";
 
 import { useFormatMoney } from "../../utils/money";
@@ -64,7 +64,7 @@ const StatCard = ({
       {hasMom && (
         <div className="relative flex items-center justify-between gap-2">
           <span className="text-fg-muted text-caption">
-            {`مقارنة بـ${getMonthName(getMonthKey(selectedMonthKey, 1))}`}
+            {`مقارنة بـ${getMonthName(getPreviousMonthKey(selectedMonthKey, 1))}`}
           </span>
           <span
             className={`rounded-chip text-caption flex items-center gap-0.5 px-2 py-0.5 font-semibold ${

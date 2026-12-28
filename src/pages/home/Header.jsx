@@ -3,7 +3,7 @@ import { useStore } from "../../store/useStore";
 import { Calendar } from "lucide-react";
 import NotificationBell from "../../components/layout/NotificationBell";
 import {
-  getMonthKey,
+  getPreviousMonthKey,
   getMonthName,
   getCurrentMonthKey,
 } from "../../utils/dates";
@@ -34,7 +34,7 @@ const Header = () => {
               className="border-line-strong bg-card text-fg rounded-control focus:border-action focus:ring-action/20 text-body-s h-11 w-full appearance-none border ps-11 pe-3.5 transition outline-none focus:ring-4"
             >
               {Array.from({ length: 12 }, (_, i) =>
-                getMonthKey(getCurrentMonthKey(), i),
+                getPreviousMonthKey(getCurrentMonthKey(), i),
               ).map((monthKey) => {
                 return (
                   <option key={monthKey} value={monthKey}>
