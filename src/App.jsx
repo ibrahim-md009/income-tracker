@@ -1,24 +1,25 @@
 import { useEffect } from "react";
 import { Routes, Route, Outlet, Navigate } from "react-router-dom";
+
+import Landing from "./pages/landing";
+import Signup from "./pages/auth/Signup";
+import Login from "./pages/auth/Login";
+
+import { auth } from "./firebase/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { useAuth } from "./store/useAuth";
+
+import { useLoadData } from "./hooks/useLoadData";
+
 import SideBar from "./components/layout/SideBar";
 import Home from "./pages/app/home";
 import Transactions from "./pages/app/transactions";
 import Categories from "./pages/app/categories";
 import Reports from "./pages/app/reports";
 import Settings from "./pages/app/settings";
-import { useStore } from "./store/useStore";
-import { auth } from "./firebase/firebase";
-import { onAuthStateChanged } from "firebase/auth";
-import { useAuth } from "./store/useAuth";
-import { subToTransactionsLog } from "./services/transactionsServices";
-import { subToCategories } from "./services/categoriesServices";
-import { subToSettings } from "./services/settingsServices";
-import { subToNotifications } from "./services/notificationsService";
-import { getErrorMsg } from "./utils/errors";
-import Landing from "./pages/landing";
-import Login from "./pages/auth/Login";
-import Signup from "./pages/auth/Signup";
+
 import { Toaster } from "sonner";
+import { useAppearance } from "./hooks/useAppearance";
 
 const AppLayout = () => (
   <>
@@ -28,15 +29,9 @@ const AppLayout = () => (
 );
 
 const App = () => {
-  const accentColor = useStore((s) => s.settings.appearance.accentColor);
-  const fontSize = useStore((s) => s.settings.appearance.fontSize);
   const user = useAuth((a) => a.user);
   const isAuthReady = useAuth((a) => a.isAuthReady);
   const setUser = useAuth((a) => a.setUser);
-  const setTransactionsLog = useStore((s) => s.setTransactionsLog);
-  const setCategories = useStore((s) => s.setCategories);
-  const replaceSettings = useStore((s) => s.replaceSettings);
-  const setNotifications = useStore((s) => s.setNotifications);
 
   useEffect(() => {
     const unSub = onAuthStateChanged(auth, (user) => {
@@ -45,47 +40,8 @@ const App = () => {
     return unSub;
   }, [setUser]);
 
-  const uid = user?.uid;
-
-  useEffect(() => {
-    if (!uid) return;
-    const unsub = subToCategories(setCategories, (error) => {
-      console.log(getErrorMsg(error));
-    });
-    return unsub;
-  }, [uid, setCategories]);
-
-  useEffect(() => {
-    if (!uid) return;
-    const unsub = subToTransactionsLog(setTransactionsLog, (error) => {
-      console.log(getErrorMsg(error));
-    });
-    return unsub;
-  }, [uid, setTransactionsLog]);
-
-  useEffect(() => {
-    if (!uid) return;
-    const unsub = subToSettings(replaceSettings, (error) => {
-      console.log(getErrorMsg(error));
-    });
-    return unsub;
-  }, [uid, replaceSettings]);
-
-  useEffect(() => {
-    if (!uid) return;
-    const unsub = subToNotifications(setNotifications, (error) => {
-      console.log(getErrorMsg(error));
-    });
-    return unsub;
-  }, [uid, setNotifications]);
-
-  useEffect(() => {
-    document.documentElement.style.setProperty("--accentColor", accentColor);
-  }, [accentColor]);
-
-  useEffect(() => {
-    document.documentElement.style.fontSize = Number(fontSize) + "px";
-  }, [fontSize]);
+  useLoadData();
+  useAppearance();
 
   if (!isAuthReady) return null;
 

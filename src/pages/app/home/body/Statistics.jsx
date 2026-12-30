@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import StatCard from "../../../../components/ui/StatCard";
-import { useStore } from "../../../../store/useStore";
-import { getMonthlyChanges } from "../../../../utils/stats";
+import StatCard from "@/components/ui/StatCard";
+import { useStore } from "@/store/useStore";
+import { getMonthlyChanges } from "@/utils/stats";
 import { ArrowDown, ArrowUpLeft } from "lucide-react";
 import { getErrorMsg } from "@/utils/errors";
 import { addNotification } from "@/services/notificationsService";

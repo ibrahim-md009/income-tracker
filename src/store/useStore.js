@@ -22,6 +22,7 @@ export const useStore = create(
     {
       name: "incomeTracker",
       partialize: (state) => ({
+        settings: state.settings,
         lastBackup: state.lastBackup,
       }),
     },

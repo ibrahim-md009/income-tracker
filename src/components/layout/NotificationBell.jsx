@@ -57,6 +57,7 @@ const NotificationBell = () => {
           </span>
         ) : null}
       </button>
+      
       {isOpen && (
         <div className="bg-raised border-line-strong absolute top-full left-0 z-100 flex w-80 flex-col gap-5 rounded-lg border p-3">
           <div className="flex justify-between">

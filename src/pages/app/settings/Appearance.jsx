@@ -33,6 +33,7 @@ const Appearance = () => {
   const appearanceSettings = useStore((s) => s.settings.appearance);
 
   const save = useSaveSettings(section);
+
   return (
     <SettingsLayout title={"المظهر"} subTitle={"تعديل الثيم والالوان"}>
       <div>
