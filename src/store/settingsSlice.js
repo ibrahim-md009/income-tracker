@@ -1,5 +1,3 @@
-import { saveSettings } from "../services/settingsServices";
-import { useAuth } from "./useAuth";
 export const initialSettings = {
   profile: {
     image: "/default-user-image.jpg",
@@ -28,10 +26,4 @@ export const createSettingsSlice = (set) => ({
   settings: initialSettings,
 
   replaceSettings: (value) => set(() => ({ settings: value })),
-
-  updateSettings: async (section, changes) => {
-    const uid = useAuth.getState().user?.uid;
-    if (!uid) return;
-    await saveSettings(uid, { [section]: changes });
-  },
 });

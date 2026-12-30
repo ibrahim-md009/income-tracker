@@ -1,8 +1,9 @@
-import { db } from "../firebase/firebase";
+import { auth, db } from "../firebase/firebase";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import { initialSettings } from "../store/settingsSlice";
 
-export const subToSettings = (uid, onData, onError) => {
+export const subToSettings = (onData, onError) => {
+  const uid = auth.currentUser.uid;
   const unsub = onSnapshot(
     doc(db, "users", uid),
     (docSnap) => {
@@ -17,6 +18,7 @@ export const subToSettings = (uid, onData, onError) => {
   return unsub;
 };
 
-export const saveSettings = (uid, changes) => {
+export const saveSettings = (changes) => {
+  const uid = auth.currentUser.uid;
   return setDoc(doc(db, "users", uid), changes, { merge: true });
 };

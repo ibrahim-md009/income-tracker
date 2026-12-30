@@ -1,20 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { User, Mail, Lock, KeyRound } from "lucide-react";
-import { AuthLayout, AuthField, SubmitButton, ErrorBanner } from "./Shared";
-import { registerUser } from "../../services/authService";
-import { getErrorMsg } from "../../utils/errors";
 import { useAuth } from "../../store/useAuth";
+import { registerUser } from "../../services/authService";
+import { AuthLayout, AuthField, SubmitButton, ErrorBanner } from "./Shared";
+import { getErrorMsg } from "../../utils/errors";
+import { User, Mail, Lock, KeyRound } from "lucide-react";
 import { toast } from "sonner";
-
-const panel = {
-  title: "ابدأ دفترك بهدوء.",
-  points: [
-    "إعداد في أقل من دقيقة",
-    "تصنيفات وألوان على ذوقك",
-    "تصدير بياناتك في أي وقت",
-  ],
-};
 
 const strengthOf = (pw) => {
   if (!pw) return 0;
@@ -66,6 +57,7 @@ const Signup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPw, setConfirmPw] = useState("");
+
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -100,7 +92,6 @@ const Signup = () => {
     <AuthLayout
       title="أنشئ حسابك"
       subtitle="دقيقة واحدة وتبدأ تسجيل معاملاتك."
-      panel={panel}
       footer={
         <>
           لديك حساب بالفعل؟{" "}
@@ -112,65 +103,60 @@ const Signup = () => {
           </Link>
         </>
       }
+      handleSubmit={handleSubmit}
     >
-      <form
-        onSubmit={(e) => handleSubmit(e)}
-        className="flex flex-col gap-5"
-        noValidate
-      >
-        <ErrorBanner message={error} />
+      <ErrorBanner message={error} />
 
+      <AuthField
+        label="الاسم"
+        name="name"
+        icon={User}
+        placeholder="اسمك"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        autoComplete="name"
+        error={errors.name}
+      />
+
+      <AuthField
+        label="البريد الإلكتروني"
+        name="email"
+        type="email"
+        icon={Mail}
+        placeholder="name@example.com"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        autoComplete="email"
+        error={errors.email}
+      />
+
+      <div>
         <AuthField
-          label="الاسم"
-          name="name"
-          icon={User}
-          placeholder="اسمك"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          autoComplete="name"
-          error={errors.name}
-        />
-
-        <AuthField
-          label="البريد الإلكتروني"
-          name="email"
-          type="email"
-          icon={Mail}
-          placeholder="name@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-          error={errors.email}
-        />
-
-        <div>
-          <AuthField
-            label="كلمة المرور"
-            name="password"
-            type="password"
-            icon={Lock}
-            placeholder="6 أحرف على الأقل"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="new-password"
-            error={errors.password}
-          />
-          <StrengthMeter score={strengthOf(password)} />
-        </div>
-
-        <AuthField
-          label="تأكيد كلمة المرور"
-          name="confirm"
+          label="كلمة المرور"
+          name="password"
           type="password"
-          icon={KeyRound}
-          placeholder="أعد كتابتها"
-          value={confirmPw}
-          onChange={(e) => setConfirmPw(e.target.value)}
-          error={errors.confirmPw}
+          icon={Lock}
+          placeholder="6 أحرف على الأقل"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="new-password"
+          error={errors.password}
         />
+        <StrengthMeter score={strengthOf(password)} />
+      </div>
 
-        <SubmitButton loading={loading}>إنشاء الحساب</SubmitButton>
-      </form>
+      <AuthField
+        label="تأكيد كلمة المرور"
+        name="confirm"
+        type="password"
+        icon={KeyRound}
+        placeholder="أعد كتابتها"
+        value={confirmPw}
+        onChange={(e) => setConfirmPw(e.target.value)}
+        error={errors.confirmPw}
+      />
+
+      <SubmitButton loading={loading}>إنشاء الحساب</SubmitButton>
     </AuthLayout>
   );
 };

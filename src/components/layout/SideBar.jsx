@@ -9,7 +9,7 @@ import {
 import { NavLink } from "react-router-dom";
 import { useStore } from "../../store/useStore";
 import Button from "../ui/Button";
-import Form from "../../pages/home/body/Form";
+import Form from "../../pages/app/home/body/Form";
 import { logOut } from "../../services/authService";
 import { useAuth } from "../../store/useAuth";
 

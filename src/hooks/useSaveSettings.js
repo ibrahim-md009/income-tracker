@@ -1,12 +1,10 @@
-import { useStore } from "../store/useStore";
 import { getErrorMsg } from "../utils/errors";
-
+import { saveSettings } from "@/services/settingsServices";
 export const useSaveSettings = (section) => {
-  const updateSettings = useStore((s) => s.updateSettings);
 
   return async (draft) => {
     try {
-      await updateSettings(section, draft);
+      await saveSettings({ [section]: draft });
     } catch (error) {
       alert(getErrorMsg(error));
     }

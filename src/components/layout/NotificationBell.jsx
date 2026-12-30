@@ -1,11 +1,25 @@
-import { DollarSign, Bell } from "lucide-react";
-import { useStore } from "../../store/useStore";
 import { useState, useEffect, useRef } from "react";
+import { useStore } from "@/store/useStore";
+import { getErrorMsg } from "@/utils/errors";
+import { readNotification, readAll } from "@/services/notificationsService";
+import { DollarSign, Bell } from "lucide-react";
+
+const handleReadAll = async () => {
+  const ids = useStore
+    .getState()
+    .notifications.filter((n) => !n.isRead)
+    .map((n) => n.id);
+  if (ids.length === 0) return;
+
+  try {
+    await readAll(ids);
+  } catch (error) {
+    console.log(getErrorMsg(error));
+  }
+};
 
 const NotificationBell = () => {
   const notifications = useStore((s) => s.notifications);
-  const readNotification = useStore((s) => s.readNotification);
-  const readAll = useStore((s) => s.readAll);
 
   const [isOpen, setIsOpen] = useState(false);
   const [dateNow, setDateNow] = useState(() => Date.now());
@@ -47,10 +61,7 @@ const NotificationBell = () => {
         <div className="bg-raised border-line-strong absolute top-full left-0 z-100 flex w-80 flex-col gap-5 rounded-lg border p-3">
           <div className="flex justify-between">
             <h3 className="text-h3 text-fg">الإشعارات</h3>
-            <button
-              className="text-action text-body-s"
-              onClick={() => readAll()}
-            >
+            <button className="text-action text-body-s" onClick={() => handleReadAll()}>
               تعيين الكل كمقروء
             </button>
           </div>
@@ -82,15 +93,11 @@ const NotificationBell = () => {
                   <div className="flex gap-1">
                     <DollarSign />
                     <div className="flex flex-col">
-                      <span className="text-fg text-body-s">
-                        {notification.title}
-                      </span>
+                      <span className="text-fg text-body-s">{notification.title}</span>
                       <small className="text-fg-muted text-caption">{`منذ ${Math.floor(since)} ${timeSuffex}`}</small>
                     </div>
                   </div>
-                  {!notification.isRead && (
-                    <span className="bg-action size-2 rounded-full"></span>
-                  )}
+                  {!notification.isRead && <span className="bg-action size-2 rounded-full"></span>}
                 </button>
               );
             })}

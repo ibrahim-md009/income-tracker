@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { Routes, Route, Outlet, Navigate } from "react-router-dom";
 import SideBar from "./components/layout/SideBar";
-import Home from "./pages/home";
-import Transactions from "./pages/transactions";
-import Categories from "./pages/categories";
-import Reports from "./pages/reports";
-import Settings from "./pages/settings";
+import Home from "./pages/app/home";
+import Transactions from "./pages/app/transactions";
+import Categories from "./pages/app/categories";
+import Reports from "./pages/app/reports";
+import Settings from "./pages/app/settings";
 import { useStore } from "./store/useStore";
 import { auth } from "./firebase/firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -15,7 +15,7 @@ import { subToCategories } from "./services/categoriesServices";
 import { subToSettings } from "./services/settingsServices";
 import { subToNotifications } from "./services/notificationsService";
 import { getErrorMsg } from "./utils/errors";
-import Landing from "./pages/Landing";
+import Landing from "./pages/landing";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
 import { Toaster } from "sonner";
@@ -46,10 +46,10 @@ const App = () => {
   }, [setUser]);
 
   const uid = user?.uid;
+
   useEffect(() => {
     if (!uid) return;
-
-    const unsub = subToCategories(uid, setCategories, (error) => {
+    const unsub = subToCategories(setCategories, (error) => {
       console.log(getErrorMsg(error));
     });
     return unsub;
@@ -57,7 +57,7 @@ const App = () => {
 
   useEffect(() => {
     if (!uid) return;
-    const unsub = subToTransactionsLog(uid, setTransactionsLog, (error) => {
+    const unsub = subToTransactionsLog(setTransactionsLog, (error) => {
       console.log(getErrorMsg(error));
     });
     return unsub;
@@ -65,7 +65,7 @@ const App = () => {
 
   useEffect(() => {
     if (!uid) return;
-    const unsub = subToSettings(uid, replaceSettings, (error) => {
+    const unsub = subToSettings(replaceSettings, (error) => {
       console.log(getErrorMsg(error));
     });
     return unsub;
@@ -73,7 +73,7 @@ const App = () => {
 
   useEffect(() => {
     if (!uid) return;
-    const unsub = subToNotifications(uid, setNotifications, (error) => {
+    const unsub = subToNotifications(setNotifications, (error) => {
       console.log(getErrorMsg(error));
     });
     return unsub;
@@ -112,13 +112,7 @@ const App = () => {
           </>
         )}
       </Routes>
-      <Toaster
-        position="top-center"
-        duration={1000}
-        closeButton
-        richColors
-        dir="rtl"
-      />
+      <Toaster position="top-center" duration={1000} closeButton richColors dir="rtl" />
     </>
   );
 };

@@ -1,22 +1,21 @@
+import { format, parse, subMonths } from "date-fns";
+import { arEG } from "date-fns/locale";
+
+const MONTH_KEY = "yyyy-MM";
+const stringToDate = (monthKey) => parse(monthKey, MONTH_KEY, new Date());
+
 export const getTodayDate = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return format(new Date(), "yyyy-MM-dd");
 };
 
 export const getCurrentMonthKey = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return format(new Date(), MONTH_KEY);
 };
 
 export const getMonthKey = (monthKey, offset) => {
-  const [year, month] = monthKey.split("-").map(Number);
-  const date = new Date(year, month - 1 - offset, 1);
-
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  return format(subMonths(stringToDate(monthKey), offset), MONTH_KEY);
 };
 
-export const getMonthName = (monthKey) =>
-  new Date(`${monthKey}-01`).toLocaleString("ar", {
-    month: "long",
-    year: "2-digit",
-  });
+export const getMonthName = (monthKey) => {
+  return format(stringToDate(monthKey), "MMMM yy", { locale: arEG });
+};

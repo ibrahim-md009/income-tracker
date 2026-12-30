@@ -6,15 +6,6 @@ import { logIn } from "../../services/authService";
 import { getErrorMsg } from "../../utils/errors";
 import { toast } from "sonner";
 
-const panel = {
-  title: "شهرك المالي، كما تركته.",
-  points: [
-    "رصيد الشهر في نظرة",
-    "معاملاتك وتصنيفاتك كما هي",
-    "إدخال سريع بنقرة",
-  ],
-};
-
 const validate = (email, password) => {
   const errs = {};
   if (!email) errs.email = "اكتب الإيميل";
@@ -56,7 +47,6 @@ const Login = ({ onForgot }) => {
     <AuthLayout
       title="أهلاً بعودتك"
       subtitle="سجّل دخولك لتكمل متابعة شهرك المالي."
-      panel={panel}
       footer={
         <>
           ليس لديك حساب؟{" "}
@@ -68,12 +58,8 @@ const Login = ({ onForgot }) => {
           </Link>
         </>
       }
+      handleSubmit={handleSubmit}
     >
-      <form
-        onSubmit={(e) => handleSubmit(e)}
-        className="flex flex-col gap-5"
-        noValidate
-      >
         <ErrorBanner message={error} />
 
         <AuthField
@@ -111,7 +97,6 @@ const Login = ({ onForgot }) => {
         </div>
 
         <SubmitButton loading={loading}>تسجيل الدخول</SubmitButton>
-      </form>
     </AuthLayout>
   );
 };
