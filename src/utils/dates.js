@@ -1,5 +1,5 @@
-import { format, parse, subMonths } from "date-fns";
-import { arEG } from "date-fns/locale";
+import { format, formatDistanceToNowStrict, parse, subMonths } from "date-fns";
+import { ar } from "date-fns/locale";
 
 const MONTH_KEY = "yyyy-MM";
 const stringToDate = (monthKey) => parse(monthKey, MONTH_KEY, new Date());
@@ -17,5 +17,8 @@ export const getMonthKey = (monthKey, offset) => {
 };
 
 export const getMonthName = (monthKey) => {
-  return format(stringToDate(monthKey), "MMMM yy", { locale: arEG });
+  return format(stringToDate(monthKey), "MMMM yy", { locale: ar });
 };
+
+export const titmeAgo = (date) =>
+  formatDistanceToNowStrict(date, { addSuffix: true, locale: ar, roundingMethod: "floor" });

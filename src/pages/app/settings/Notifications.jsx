@@ -1,11 +1,12 @@
-import Input from "../../../components/ui/Input";
-import SettingsLayout from "../../../components/layout/SettingsLayout";
-import Toggle from "../../../components/ui/Toggle";
-import { useStore } from "../../../store/useStore";
-import { useSaveSettings } from "../../../hooks/useSaveSettings";
+import Input from "@/components/ui/Input";
+import SettingsLayout from "@/components/layout/SettingsLayout";
+import Toggle from "@/components/ui/Toggle";
+import { useStore } from "@/store/useStore";
+import { useSaveSettings } from "@/hooks/useSaveSettings";
 
 const Notifications = () => {
   const notifications = useStore((s) => s.settings.notifications);
+  const dailyReminder = useStore((s) => s.settings.notifications.dailyReminder);
 
   const notificationOptions = [
     {
@@ -33,8 +34,10 @@ const Notifications = () => {
       enable: notifications.monthlySummary,
     },
   ];
+
   const section = "notifications";
   const save = useSaveSettings(section);
+
   return (
     <SettingsLayout title="الإشعارات" subTitle="إدارة تنبيهاتك وتفضيلاتك">
       <div className="flex flex-col gap-3 rounded-lg bg-cyan-50 p-3">
@@ -45,6 +48,7 @@ const Notifications = () => {
                 <h3 className="text-fg text-h3">{item.title}</h3>
                 <small className="text-fg-muted text-body-s">{item.subtitle}</small>
               </div>
+
               <Toggle enabled={item.enable} onChange={(value) => save({ [item.id]: value })} />
             </div>
             {index !== notificationOptions.length - 1 && <hr className="text-line" />}
@@ -52,14 +56,16 @@ const Notifications = () => {
         ))}
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label>وقت التذكير اليومي</label>
-        <Input
-          type="time"
-          value={notifications.reminderTime || "21:00"}
-          onChange={(e) => save({ reminderTime: e.target.value })}
-        />
-      </div>
+      {dailyReminder && (
+        <div className="flex flex-col gap-1">
+          <label>وقت التذكير اليومي</label>
+          <Input
+            type="time"
+            value={notifications.reminderTime || "21:00"}
+            onChange={(e) => save({ reminderTime: e.target.value })}
+          />
+        </div>
+      )}
     </SettingsLayout>
   );
 };

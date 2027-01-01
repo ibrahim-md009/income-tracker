@@ -1,4 +1,4 @@
-import { doc, addDoc, collection, onSnapshot, updateDoc, writeBatch } from "firebase/firestore";
+import { doc, addDoc, collection, onSnapshot, updateDoc, writeBatch, deleteDoc } from "firebase/firestore";
 import { auth, db } from "../firebase/firebase";
 
 const getNotificationsCollection = () => {
@@ -30,10 +30,18 @@ export const readNotification = async (id) => {
   await updateDoc(doc(getNotificationsCollection(), id), { isRead: true });
 };
 
+export const deleteNotification = async (id) => {
+  deleteDoc(doc(getNotificationsCollection(), id));
+};
+
 export const readAll = async (ids) => {
   const batch = writeBatch(db);
-  ids.forEach((id) => {
-    batch.update(doc(getNotificationsCollection(), id), { isRead: true });
-  });
+  ids.forEach((id) => batch.update(doc(getNotificationsCollection(), id), { isRead: true }));
+  await batch.commit();
+};
+
+export const deleteAllNotifications = async (ids) => {
+  const batch = writeBatch(db);
+  ids.forEach((id) => batch.delete(doc(getNotificationsCollection(), id)));
   await batch.commit();
 };

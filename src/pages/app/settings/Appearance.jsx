@@ -1,7 +1,7 @@
-import Button from "../../../components/ui/Button";
-import SettingsLayout from "../../../components/layout/SettingsLayout";
-import { useStore } from "../../../store/useStore";
-import { useSaveSettings } from "../../../hooks/useSaveSettings";
+import Button from "@/components/ui/Button";
+import SettingsLayout from "@/components/layout/SettingsLayout";
+import { useStore } from "@/store/useStore";
+import { useSaveSettings } from "@/hooks/useSaveSettings";
 
 const themes = [
   {

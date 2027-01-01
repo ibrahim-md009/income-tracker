@@ -10,6 +10,8 @@ import { onAuthStateChanged } from "firebase/auth";
 import { useAuth } from "./store/useAuth";
 
 import { useLoadData } from "./hooks/useLoadData";
+import { useAppearance } from "./hooks/useAppearance";
+import { useSendNotification } from "./hooks/useSendNotifications";
 
 import SideBar from "./components/layout/SideBar";
 import Home from "./pages/app/home";
@@ -19,14 +21,17 @@ import Reports from "./pages/app/reports";
 import Settings from "./pages/app/settings";
 
 import { Toaster } from "sonner";
-import { useAppearance } from "./hooks/useAppearance";
 
-const AppLayout = () => (
-  <>
-    <SideBar />
-    <Outlet />
-  </>
-);
+const AppLayout = () => {
+  useSendNotification();
+
+  return (
+    <>
+      <SideBar />
+      <Outlet />
+    </>
+  );
+};
 
 const App = () => {
   const user = useAuth((a) => a.user);

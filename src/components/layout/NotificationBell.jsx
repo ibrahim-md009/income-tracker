@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useStore } from "@/store/useStore";
+import { readNotification, readAll, deleteNotification, deleteAllNotifications } from "@/services/notificationsService";
 import { getErrorMsg } from "@/utils/errors";
-import { readNotification, readAll } from "@/services/notificationsService";
-import { DollarSign, Bell } from "lucide-react";
+import { titmeAgo } from "@/utils/dates";
+import { DollarSign, Bell, Trash } from "lucide-react";
+import { toast } from "sonner";
 
 const handleReadAll = async () => {
   const ids = useStore
@@ -14,7 +16,17 @@ const handleReadAll = async () => {
   try {
     await readAll(ids);
   } catch (error) {
-    console.log(getErrorMsg(error));
+    toast.error(getErrorMsg(error));
+  }
+};
+const handleDeleteAll = async () => {
+  const ids = useStore.getState().notifications.map((n) => n.id);
+
+  try {
+    await deleteAllNotifications(ids);
+    toast.success("تم مسح جميع الإشعارات");
+  } catch (error) {
+    toast.error(getErrorMsg(error));
   }
 };
 
@@ -22,7 +34,6 @@ const NotificationBell = () => {
   const notifications = useStore((s) => s.notifications);
 
   const [isOpen, setIsOpen] = useState(false);
-  const [dateNow, setDateNow] = useState(() => Date.now());
   const wrapperRef = useRef(null);
 
   const unReadCount = notifications.filter((n) => n.isRead === false).length;
@@ -41,9 +52,10 @@ const NotificationBell = () => {
 
   const toggleBell = () => {
     setIsOpen((prev) => !prev);
-    setDateNow(Date.now());
   };
+
   const sorted = notifications.toSorted((a, b) => b.date - a.date);
+
   return (
     <div
       ref={wrapperRef}
@@ -57,49 +69,40 @@ const NotificationBell = () => {
           </span>
         ) : null}
       </button>
-      
+
       {isOpen && (
         <div className="bg-raised border-line-strong absolute top-full left-0 z-100 flex w-80 flex-col gap-5 rounded-lg border p-3">
           <div className="flex justify-between">
             <h3 className="text-h3 text-fg">الإشعارات</h3>
+
             <button className="text-action text-body-s" onClick={() => handleReadAll()}>
               تعيين الكل كمقروء
+            </button>
+
+            <button className="text-body-s text-red-600" onClick={() => handleDeleteAll()}>
+              حذف الكل
             </button>
           </div>
 
           <div className="flex max-h-72 flex-col gap-3 overflow-y-auto">
             {sorted.map((notification) => {
-              let since = (dateNow - notification.date) / 1000;
-
-              let timeSuffex;
-              if (since >= 86400) {
-                since = Math.floor(since / 86400);
-                timeSuffex = "يوم";
-              } else if (since >= 3600) {
-                since = Math.floor(since / 3600);
-                timeSuffex = "ساعة";
-              } else if (since >= 60) {
-                since = Math.floor(since / 60);
-                timeSuffex = "دقيقة";
-              } else {
-                timeSuffex = "ثانية";
-              }
-
               return (
-                <button
-                  key={notification.id}
-                  onClick={() => readNotification(notification.id)}
-                  className={`border-line flex items-center justify-between border-y p-1 ${notification.isRead && "bg-card"}`}
-                >
-                  <div className="flex gap-1">
-                    <DollarSign />
-                    <div className="flex flex-col">
-                      <span className="text-fg text-body-s">{notification.title}</span>
-                      <small className="text-fg-muted text-caption">{`منذ ${Math.floor(since)} ${timeSuffex}`}</small>
+                <div key={notification.id} className="flex items-center justify-between">
+                  <button
+                    onClick={() => readNotification(notification.id)}
+                    className={`border-line flex items-center justify-between border-y p-1 ${notification.isRead && "bg-card"}`}
+                  >
+                    <div className="flex gap-1">
+                      <DollarSign />
+                      <div className="flex flex-col">
+                        <span className="text-fg text-body-s">{notification.title}</span>
+                        <small className="text-fg-muted text-caption">{titmeAgo(notification.date)}</small>
+                      </div>
                     </div>
-                  </div>
+                  </button>
                   {!notification.isRead && <span className="bg-action size-2 rounded-full"></span>}
-                </button>
+                  <button onClick={() => deleteNotification(notification.id)}>{<Trash />}</button>
+                </div>
               );
             })}
           </div>

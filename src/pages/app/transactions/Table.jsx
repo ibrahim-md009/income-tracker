@@ -1,20 +1,17 @@
 import { Edit, Trash } from "lucide-react";
 import { useStore } from "@/store/useStore";
-import { filterByMonth } from "@/utils/stats";
 import { getErrorMsg } from "@/utils/errors";
 import { deleteTransaction } from "@/services/transactionsServices";
 
 const Table = () => {
   const { transactionsLog, tranSearch, tranDate, tranKind, tranCat } = useStore();
   const setState = useStore((s) => s.setState);
-  const selectedMonthKey = useStore((s) => s.selectedMonthKey);
 
   const editTransaction = (tran) => {
     setState("editingId", tran.id);
   };
 
-  const monthTransactions = filterByMonth(transactionsLog, selectedMonthKey);
-  const filteredLog = monthTransactions
+  const filteredLog = transactionsLog
     .filter(
       (tran) =>
         tran.name.includes(tranSearch) &&
